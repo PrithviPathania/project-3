@@ -6,7 +6,9 @@ Phase 3 adds Supabase sign-in and caches the diet data and dashboard calculation
 
 Publish the `backend` directory to the project's Python Function App. Set `AzureWebJobsStorage` to the storage account containing `diets/All_Diets.csv` so the blob trigger and API use the same source. Set `SUPABASE_URL` to the frontend's Supabase project URL. If the project still uses HS256 access tokens, set `SUPABASE_JWT_SECRET` as a Function App secret. Allow the Static Web App origin in Function App CORS, and confirm the deployed dashboard URL is allowed in Supabase's redirect settings.
 
-The blob trigger builds a snapshot when `All_Diets.csv` changes. Each snapshot contains cleaned recipes and the nutrition and clustering results. It lives under `diets/phase3-cache/v1/` and is keyed by the source blob's ETag. The API checks the current ETag and reuses the snapshot across requests and workers. If a request arrives before the trigger finishes, the same Blob Storage lease coordinates the build.
+The Flex Consumption app uses an Event Grid-based blob trigger. Configure a `Microsoft.Storage.BlobCreated` subscription for the exact subject `/blobServices/default/containers/diets/blobs/All_Diets.csv` and send it to the blob extension webhook for `refresh_diets_cache`. [Azure setup guide](https://learn.microsoft.com/en-us/azure/azure-functions/functions-debug-event-grid-trigger-local)
+
+Each snapshot contains cleaned recipes and the nutrition and clustering results. It lives under `diets/phase3-cache/v1/` and is keyed by the source blob's ETag. The API checks the current ETag and reuses the snapshot across requests and workers. If a request arrives before the trigger finishes, the same Blob Storage lease coordinates the build.
 
 ## Phase 3 video
 

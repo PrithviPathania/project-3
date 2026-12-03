@@ -385,7 +385,12 @@ def _current_snapshot() -> dict:
                 raise
 
 
-@app.blob_trigger(arg_name="source_blob", path=f"diets/{SOURCE_BLOB}", connection="AzureWebJobsStorage")
+@app.blob_trigger(
+    arg_name="source_blob",
+    path=f"diets/{SOURCE_BLOB}",
+    connection="AzureWebJobsStorage",
+    source="EventGrid",
+)
 def refresh_diets_cache(source_blob: func.InputStream) -> None:
     _current_snapshot()
 
